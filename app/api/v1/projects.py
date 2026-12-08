@@ -34,9 +34,7 @@ def get_projects(
 def create_project(payload: ProjectCreate, service: ProjectService = Depends(get_project_service)):
     project = service.create(payload)
     return ApiResponse(
-        data=[
-            ProjectResponse.model_validate(project)
-        ]
+        data=ProjectResponse.model_validate(project)
     )
 
 @router.get(

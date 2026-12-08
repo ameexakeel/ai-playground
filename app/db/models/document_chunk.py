@@ -68,6 +68,10 @@ class DocumentChunk(
         nullable=False,
     )
 
+    page_number: Mapped[int | None] = mapped_column(
+        nullable=True,
+    )
+
     document = relationship(
         "Document",
         back_populates="chunks",

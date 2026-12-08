@@ -35,6 +35,10 @@ from app.repositories.document_content_repository import (
     DocumentContentRepository,
 )
 
+from app.document_processing.text_normalizer import (
+    TextNormalizer
+)
+
 class DocumentService:
 
     def __init__(
@@ -53,7 +57,7 @@ class DocumentService:
             document_content_repository
         )
         self.pdf_extractor = PDFExtractor()
-
+        self.text_normalizer = TextNormalizer()
 
     async def upload(
         self,
@@ -101,10 +105,14 @@ class DocumentService:
             document.file_path
         )
 
+        normalized_text  = self.text_normalizer.normalize(
+            extracted_text
+        )
+
         content_record = DocumentContent(
             document_id=document.id,
-            content=extracted_text,
-            normalized_content=extracted_text # TO-DO
+            raw_content=extracted_text,
+            normalized_content=normalized_text
         )
 
         self.document_content_repository.add(content_record)

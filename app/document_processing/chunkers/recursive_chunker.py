@@ -1,6 +1,7 @@
 from langchain_text_splitters import RecursiveCharacterTextSplitter
+from app.document_processing.chunkers.base import BaseChunker
 
-class Chunker:
+class RecursiveChunker(BaseChunker):
 
     def __init__(
         self,
