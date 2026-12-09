@@ -15,6 +15,30 @@ from app.repositories.document_content_repository import (
     DocumentContentRepository,
 )
 
+from app.document_processing.chunkers.recursive_chunker import (
+    RecursiveChunker,
+)
+
+from app.services.chunk_service import (
+    ChunkService,
+)
+
+from app.repositories.document_chunk_repository import (
+    DocumentChunkRepository,
+)
+
+from app.embeddings.bge_m3_provider import (
+    BgeM3Provider,
+)
+
+from app.repositories.chunk_embedding_repository import (
+    ChunkEmbeddingRepository,
+)
+
+from app.services.embedding_service import (
+    EmbeddingService,
+)
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
 
@@ -42,11 +66,25 @@ def get_document_repository(
         session=db,
     )
 
+def get_chunker() -> RecursiveChunker:
+    return RecursiveChunker()
+
+def get_chunk_repository(
+    db: Session = Depends(get_db)
+) -> DocumentChunkRepository:
+    return DocumentChunkRepository(session=db)
+
+def get_chunk_service(
+    repository: DocumentChunkRepository = Depends(get_chunk_repository),
+    chunker: RecursiveChunker = Depends(get_chunker)
+) -> ChunkService:
+    return ChunkService(repository, chunker)
+
 def get_project_service(
     db: Session =Depends(get_db),
     project_repositort: ProjectRepository = Depends(get_project_repository),
     document_repository: DocumentRepository = Depends(get_document_repository),
-    storage_provider: LocalStorageProvider = Depends(get_storage_provider),
+    storage_provider: LocalStorageProvider = Depends(get_storage_provider)
 ) -> ProjectService:
     return ProjectService(db, project_repositort, document_repository, storage_provider)
 
@@ -71,6 +109,7 @@ def get_document_service(
     storage_provider: LocalStorageProvider = Depends(
         get_storage_provider,
     ),
+    chunk_service: ChunkService = Depends(get_chunk_service)
 ) -> DocumentService:
     return DocumentService(
         session=db,
@@ -78,4 +117,22 @@ def get_document_service(
         document_repository=document_repository,
         document_content_repository=document_content_repository,
         storage_provider=storage_provider,
+        chunk_service=chunk_service
+    )
+
+def get_embedding_provider() -> BgeM3Provider:
+    return BgeM3Provider()
+
+def get_embedding_repository(
+    db: Session = Depends(get_db)
+) -> ChunkEmbeddingRepository:
+    return ChunkEmbeddingRepository(db)
+
+def get_embedding_Service(
+    repository: ChunkEmbeddingRepository = Depends(get_embedding_repository),
+    provider: BgeM3Provider = Depends(get_embedding_provider)
+) -> EmbeddingService:
+    return EmbeddingService(
+        repository,
+        provider
     )

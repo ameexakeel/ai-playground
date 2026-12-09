@@ -72,6 +72,10 @@ class DocumentChunk(
         nullable=True,
     )
 
+    token_count: Mapped[int] = mapped_column(
+        nullable=True,
+    )
+
     document = relationship(
         "Document",
         back_populates="chunks",

@@ -9,58 +9,46 @@ from app.db.models.document_chunk import (
 from app.repositories.document_chunk_repository import (
     DocumentChunkRepository,
 )
-from app.document_processing.chunkers.recursive_chunker import (
-    RecursiveChunker,
+
+from app.document_processing.chunkers.base import (
+    BaseChunker,
 )
 
 class ChunkService:
 
     def __init__(
         self,
-        document_chunk_repository: DocumentChunkRepository
+        document_chunk_repository: DocumentChunkRepository,
+        chunker: BaseChunker
     ) -> None:
         self.document_chunk_repository = (
             document_chunk_repository
         )
 
-        self.chunker = RecursiveChunker()
+        self.chunker = chunker
 
     def generate_chunk(
         self,
         document_id:UUID,
         text: str
     ) -> list:
-        chunks = self.chunker.split(text)
+        chunk_data_list = self.chunker.split(text)
 
         entities: list[DocumentChunk] = []
-        search_start = 0
 
-        for index, chunk in enumerate(chunks):
-            start_char = text.find(
-                chunk,
-                search_start
-            )
+        for index, chunk_data in enumerate(chunk_data_list):
 
-            if start_char == -1:
-                start_char = search_start
-
-            end_char = start_char + len(chunk)
-
-            search_start = start_char + 1
-
-            entities.append(
-                DocumentChunk(
-                    document_id=document_id,
-                    chunk_index=index,
-                    chunk_strategy=ChunkStrategy.RECURSIVE,
-                    content=chunk,
-                    start_char=start_char,
-                    end_char=end_char,
-                    page_number=None
-                )
-            )
-
-        for entity in entities:
+            entity = DocumentChunk(
+                        document_id=document_id,
+                        chunk_index=index,
+                        chunk_strategy=ChunkStrategy.RECURSIVE,
+                        content=chunk_data.content,
+                        start_char=chunk_data.start_char,
+                        end_char=chunk_data.end_char,
+                        page_number=chunk_data.page_number
+                    )
+            
             self.document_chunk_repository.add(entity)
+            entities.append(entity)
 
         return entities

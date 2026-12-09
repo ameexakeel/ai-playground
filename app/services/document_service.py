@@ -39,6 +39,10 @@ from app.document_processing.text_normalizer import (
     TextNormalizer
 )
 
+from app.services.chunk_service import (
+    ChunkService,
+)
+
 class DocumentService:
 
     def __init__(
@@ -48,14 +52,15 @@ class DocumentService:
         document_repository: DocumentRepository,
         document_content_repository: DocumentContentRepository,
         storage_provider: StorageProvider,
+        chunk_service: ChunkService
     ) -> None:
         self.session = session
         self.project_repository = project_repository
         self.document_repository = document_repository
         self.storage_provider = storage_provider
-        self.document_content_repository = (
-            document_content_repository
-        )
+        self.document_content_repository = document_content_repository
+        self.chunk_service = chunk_service
+
         self.pdf_extractor = PDFExtractor()
         self.text_normalizer = TextNormalizer()
 
@@ -116,6 +121,11 @@ class DocumentService:
         )
 
         self.document_content_repository.add(content_record)
+
+        self.chunk_service.generate_chunk(
+            document_id=document_id,
+            text=normalized_text
+        )
 
         document.status = DocumentStatus.PROCESSED
 
