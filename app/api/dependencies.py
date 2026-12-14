@@ -69,13 +69,13 @@ def get_document_repository(
 def get_chunker() -> RecursiveChunker:
     return RecursiveChunker()
 
-def get_chunk_repository(
+def get_document_chunk_repository(
     db: Session = Depends(get_db)
 ) -> DocumentChunkRepository:
     return DocumentChunkRepository(session=db)
 
 def get_chunk_service(
-    repository: DocumentChunkRepository = Depends(get_chunk_repository),
+    repository: DocumentChunkRepository = Depends(get_document_chunk_repository),
     chunker: RecursiveChunker = Depends(get_chunker)
 ) -> ChunkService:
     return ChunkService(repository, chunker)
@@ -120,6 +120,13 @@ def get_document_service(
         chunk_service=chunk_service
     )
 
+def get_chunk_embedding_repository(
+    db: Session = Depends(get_db),
+) -> ChunkEmbeddingRepository:
+    return ChunkEmbeddingRepository(
+        session=db,
+    )
+
 def get_embedding_provider() -> BgeM3Provider:
     return BgeM3Provider()
 
@@ -128,11 +135,15 @@ def get_embedding_repository(
 ) -> ChunkEmbeddingRepository:
     return ChunkEmbeddingRepository(db)
 
-def get_embedding_Service(
-    repository: ChunkEmbeddingRepository = Depends(get_embedding_repository),
+def get_embedding_service(
+    db: Session = Depends(get_db),
+    document_chunk_repository: DocumentChunkRepository = Depends(get_document_chunk_repository),
+    chunk_embedding_repository: ChunkEmbeddingRepository = Depends(get_embedding_repository),
     provider: BgeM3Provider = Depends(get_embedding_provider)
 ) -> EmbeddingService:
     return EmbeddingService(
-        repository,
+        db,
+        document_chunk_repository,
+        chunk_embedding_repository,
         provider
     )

@@ -1,7 +1,7 @@
 from uuid import UUID
 from uuid import uuid4
 
-from sqlalchemy import ForeignKey
+from sqlalchemy import ForeignKey, UniqueConstraint
 from sqlalchemy import Integer
 from sqlalchemy import String
 
@@ -23,6 +23,10 @@ class ChunkEmbedding(
     Base,
 ):
     __tablename__ = "chunk_embeddings"
+
+    __table_args__ = (
+        UniqueConstraint("chunk_id", "embedding_model", name="uq_chunk_embedding_model"),
+    )
 
     id: Mapped[UUID] = mapped_column(
         PG_UUID(as_uuid=True),
