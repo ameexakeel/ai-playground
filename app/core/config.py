@@ -16,6 +16,12 @@ class Settings(BaseSettings):
     postgres_user: str
     postgres_password: SecretStr
 
+    embedding_batch_size: int = 32
+    embedding_job_max_retries: int = 3
+    embedding_job_retry_backoff_seconds: int = 10
+    embedding_job_lease_seconds: int = 300
+    embedding_worker_poll_interval_seconds: int = 5
+
     @computed_field
     @property
     def database_url(self) -> str:

@@ -39,6 +39,14 @@ from app.services.embedding_service import (
     EmbeddingService,
 )
 
+from app.repositories.embedding_job_repository import (
+    EmbeddingJobRepository,
+)
+
+from app.services.embedding_job_service import (
+    EmbeddingJobService,
+)
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
 
@@ -146,4 +154,24 @@ def get_embedding_service(
         document_chunk_repository,
         chunk_embedding_repository,
         provider
+    )
+
+def get_embedding_job_repository(
+    db: Session = Depends(get_db),
+) -> EmbeddingJobRepository:
+    return EmbeddingJobRepository(session=db)
+
+def get_embedding_job_service(
+    db: Session = Depends(get_db),
+    embedding_job_repository: EmbeddingJobRepository = Depends(get_embedding_job_repository),
+    document_repository: DocumentRepository = Depends(get_document_repository),
+    document_chunk_repository: DocumentChunkRepository = Depends(get_document_chunk_repository),
+    provider: BgeM3Provider = Depends(get_embedding_provider),
+) -> EmbeddingJobService:
+    return EmbeddingJobService(
+        session=db,
+        embedding_job_repository=embedding_job_repository,
+        document_repository=document_repository,
+        document_chunk_repository=document_chunk_repository,
+        embedding_model=provider.MODEL,
     )

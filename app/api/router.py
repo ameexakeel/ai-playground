@@ -4,6 +4,7 @@ from app.api.v1.health import router as health
 from app.api.v1.projects import router as projects
 from app.api.v1.documents import router as documents
 from app.api.v1.embeddings import router as embeddings
+from app.api.v1.embedding_jobs import router as embedding_jobs
 
 router = APIRouter()
 
@@ -20,5 +21,10 @@ router.include_router(
 
 router.include_router(
     embeddings,
+    prefix="/api/v1",
+)
+
+router.include_router(
+    embedding_jobs,
     prefix="/api/v1",
 )
