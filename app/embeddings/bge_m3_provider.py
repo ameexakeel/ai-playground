@@ -8,6 +8,10 @@ class BgeM3Provider(EmbeddingProvider):
     def MODEL(self) -> str:
         return "bge-m3"
 
+    @property
+    def DIMENSION(self) -> int:
+        return 1024
+
     def embed(
         self,
         texts: list[str]

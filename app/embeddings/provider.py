@@ -1,11 +1,15 @@
 from abc import ABC, abstractmethod
-from typing import ClassVar
 
 class EmbeddingProvider(ABC):
 
     @property
     @abstractmethod
     def MODEL(self) -> str:
+        ...
+
+    @property
+    @abstractmethod
+    def DIMENSION(self) -> int:
         ...
 
     @abstractmethod

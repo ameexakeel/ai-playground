@@ -5,6 +5,7 @@ from app.api.v1.projects import router as projects
 from app.api.v1.documents import router as documents
 from app.api.v1.embeddings import router as embeddings
 from app.api.v1.embedding_jobs import router as embedding_jobs
+from app.api.v1.retrieval import router as retrieval_router
 
 router = APIRouter()
 
@@ -27,4 +28,9 @@ router.include_router(
 router.include_router(
     embedding_jobs,
     prefix="/api/v1",
+)
+
+router.include_router(
+    retrieval_router,
+    prefix="/api/v1"
 )

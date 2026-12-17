@@ -47,6 +47,8 @@ from app.services.embedding_job_service import (
     EmbeddingJobService,
 )
 
+from app.services.retrieval_service import RetrievalService
+
 def get_db() -> Generator[Session, None, None]:
     db = SessionLocal()
 
@@ -174,4 +176,17 @@ def get_embedding_job_service(
         document_repository=document_repository,
         document_chunk_repository=document_chunk_repository,
         embedding_model=provider.MODEL,
+    )
+
+def get_retrieval_service(
+    embedding_repository: ChunkEmbeddingRepository = Depends(
+        get_chunk_embedding_repository,
+    ),
+    embedding_provider: BgeM3Provider = Depends(
+        get_embedding_provider,
+    ),
+) -> RetrievalService:
+    return RetrievalService(
+        embedding_repository=embedding_repository,
+        embedding_provider=embedding_provider,
     )

@@ -11,6 +11,8 @@ from app.db.models.document_chunk import (
     DocumentChunk,
 )
 
+from app.db.models.document import Document
+
 from app.repositories.base import (
     BaseRepository,
 )
@@ -79,3 +81,51 @@ class ChunkEmbeddingRepository(BaseRepository[ChunkEmbedding]):
         )
 
         return self.session.scalar(stmt) or 0
+
+    def search_similar(
+        self,
+        query_vector: list[float],
+        embedding_model: str,
+        top_k: int = 5,
+        project_id: UUID | None = None,
+        document_id: UUID | None = None
+    ) -> list[tuple[DocumentChunk, float]]:
+        
+        distance = ChunkEmbedding.embedding.cosine_distance(query_vector)
+
+        stmt = (
+            select(
+                DocumentChunk,
+                distance.label("distance")
+            )
+            .join(
+                ChunkEmbedding,
+                ChunkEmbedding.chunk_id == DocumentChunk.id
+            )
+            .join(
+                Document,
+                Document.id == DocumentChunk.document_id
+            )
+            .where(
+                ChunkEmbedding.embedding_model == embedding_model
+            )
+        )
+
+        if project_id is not None:
+            stmt = stmt.where(
+                Document.project_id == project_id
+            )
+
+        if document_id is not None:
+            stmt = stmt.where(
+                DocumentChunk.document_id == document_id
+            )
+
+        stmt = stmt.order_by(distance.asc()).limit(top_k)
+
+        rows = self.session.execute(stmt).all()
+
+        return [
+            (chunk, 1.0 - distance_value)
+            for chunk, distance_value in rows
+        ]

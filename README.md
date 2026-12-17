@@ -1,6 +1,9 @@
 # Run code
 `py -m uv run uvicorn app.main:app --reload` => [app is the name of the FastAPI variable]
 
+# Start a embedding worker to create embeddings  
+`uv run python -m app.worker.embedding_worker`
+
 # Docker
 `docker compose start`
 
